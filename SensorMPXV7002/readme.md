@@ -105,6 +105,253 @@ Analog ──[10k]──▸ GPIO4
              │
              └───▸ GND
 ```
+
+## 12. Código com definição do offset próximo de zero, conversão dos dados para kPa, e exibição no OLED
+
+<details>
+<summary>Ver código C++</summary>
+
+```cpp
+#include <Wire.h>
+#include <Adafruit_GFX.h>
+#include <Adafruit_SSD1306.h>
+
+// =========================
+// SENSOR
+// =========================
+
+#define SENSOR_PIN 4
+
+// =========================
+// OLED DA HELTEC V3
+// =========================
+
+#define OLED_WIDTH 128
+#define OLED_HEIGHT 64
+
+#define OLED_SDA 17
+#define OLED_SCL 18
+#define OLED_RESET 21
+
+Adafruit_SSD1306 display(
+  OLED_WIDTH,
+  OLED_HEIGHT,
+  &Wire,
+  OLED_RESET
+);
+
+// =========================
+// AUTO ZERO
+// =========================
+
+float zeroSensor = 0;
+
+void setup() {
+
+  Serial.begin(115200);
+
+  analogReadResolution(12);
+
+  // -------------------------
+  // Liga a alimentação do OLED
+  // -------------------------
+
+  pinMode(36, OUTPUT);
+  digitalWrite(36, LOW);
+
+  delay(100);
+
+  // -------------------------
+  // Inicializa I2C
+  // -------------------------
+
+  Wire.begin(OLED_SDA, OLED_SCL);
+
+  // -------------------------
+  // Inicializa OLED
+  // -------------------------
+
+  if (!display.begin(SSD1306_SWITCHCAPVCC, 0x3C)) {
+
+    Serial.println("ERRO: OLED nao encontrado!");
+
+    while (true) {
+      delay(1000);
+    }
+  }
+
+  display.clearDisplay();
+
+  display.setTextColor(SSD1306_WHITE);
+
+  display.setTextSize(1);
+
+  display.setCursor(0, 0);
+  display.println("MPXV7002");
+
+  display.setCursor(0, 15);
+  display.println("Iniciando...");
+
+  display.display();
+
+  delay(2000);
+
+  // -------------------------
+  // AUTO ZERO
+  // -------------------------
+
+  display.clearDisplay();
+
+  display.setCursor(0, 0);
+  display.println("AUTO ZERO");
+
+  display.setCursor(0, 15);
+  display.println("Deixe P1 e P2");
+
+  display.setCursor(0, 25);
+  display.println("abertos.");
+
+  display.setCursor(0, 45);
+  display.println("Calculando...");
+
+  display.display();
+
+  long soma = 0;
+
+  for (int i = 0; i < 100; i++) {
+
+    soma += analogRead(SENSOR_PIN);
+
+    delay(100);
+  }
+
+  float mediaADC = soma / 100.0;
+
+  // Tensao no GPIO4
+  float tensaoADC =
+    (mediaADC / 4095.0) * 3.3;
+
+  // Recupera tensao original do sensor
+  // Divisor: 10k + 20k
+  zeroSensor =
+    tensaoADC * 1.5;
+
+  // -------------------------
+  // Mostra zero
+  // -------------------------
+
+  Serial.println();
+  Serial.println("================================");
+  Serial.println("MPXV7002 - AUTO ZERO");
+  Serial.println("================================");
+
+  Serial.print("Zero encontrado: ");
+  Serial.print(zeroSensor, 3);
+  Serial.println(" V");
+
+  Serial.println();
+  Serial.println("Iniciando medicao...");
+  Serial.println();
+
+  display.clearDisplay();
+
+  display.setCursor(0, 0);
+  display.println("AUTO ZERO OK");
+
+  display.setCursor(0, 20);
+  display.print("Zero: ");
+
+  display.print(zeroSensor, 3);
+
+  display.println(" V");
+
+  display.display();
+
+  delay(2000);
+}
+
+void loop() {
+
+  // =========================
+  // LEITURA DO ADC
+  // =========================
+
+  int adc = analogRead(SENSOR_PIN);
+
+  // Tensao no GPIO4
+  float tensaoADC =
+    (adc / 4095.0) * 3.3;
+
+  // Tensao real do sensor
+  float tensaoSensor =
+    tensaoADC * 1.5;
+
+  // =========================
+  // PRESSAO
+  // =========================
+
+  float diferencaTensao =
+    tensaoSensor - zeroSensor;
+
+  // Sensibilidade aproximada:
+  // 1 V = 1 kPa
+
+  float pressaoKPa =
+    diferencaTensao / 1.0;
+
+  // =========================
+  // SERIAL
+  // =========================
+
+  Serial.print("ADC: ");
+  Serial.print(adc);
+
+  Serial.print(" | Sensor: ");
+  Serial.print(tensaoSensor, 3);
+
+  Serial.print(" V | Pressao: ");
+  Serial.print(pressaoKPa, 3);
+
+  Serial.println(" kPa");
+
+  // =========================
+  // OLED
+  // =========================
+
+  display.clearDisplay();
+
+  // Titulo
+  display.setTextSize(1);
+
+  display.setCursor(0, 0);
+  display.println("MPXV7002");
+
+  // Pressao
+  display.setTextSize(2);
+
+  display.setCursor(0, 18);
+
+  display.print(pressaoKPa, 2);
+
+  display.println(" kPa");
+
+  // Tensao
+  display.setTextSize(1);
+
+  display.setCursor(0, 48);
+
+  display.print("V: ");
+  display.print(tensaoSensor, 3);
+  display.println(" V");
+
+  display.display();
+
+  delay(500);
+}
+```
+
+</details>
+
 ---
 
 *Fonte principal: datasheet MPXV7002DP, DS15258*

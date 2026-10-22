@@ -50,8 +50,12 @@ O MPXV7002DP tem faixa nominal de **−2 a +2 kPa**. Chegar a **+2 kPa na indica
 
 A garrafa PET e a tampa não são recipientes de pressão certificados. Não repetir pressurização sem recipiente adequado, controle de pressão e dispositivo de alívio. Desligar manualmente a bomba ao ver 2 kPa não elimina o risco de picos de pressão. Também é necessário verificar a tensão nominal da bomba e a condição/proteção das células em série.
 
-Para experimentos futuros, avaliar um sensor com faixa maior caso a pressão esperada ultrapasse **2 kPa**.
+## Imagens
 
+<img src="imagens/02.jpeg" alt="Fotos do experimento" width="500">
+<img src="imagens/05.jpeg" alt="Fotos do experimento" width="500">
+<img src="imagens/04.jpeg" alt="Fotos do experimento" width="500">
+<img src="imagens/06.jpeg" alt="Fotos do experimento" width="300">
 ---
 
 **Continuação de:** `documentacao_mpxv7002_heltec.md` — documentação das ligações, divisor de tensão, ADC, *auto-zero* e OLED.  

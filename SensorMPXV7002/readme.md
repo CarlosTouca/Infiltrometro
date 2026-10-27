@@ -2,6 +2,8 @@
 
 Guia prático baseado no datasheet do MPXV7002DP fornecido, com foco em testes de pressão diferencial usando garrafa, ar comprimido e vácuo.
 
+<img src="imagens/sensor-image.png" alt="Foto do sensor " width="400">
+
 ## 1. Range do sensor
 
 A faixa de medição especificada do MPXV7002DP é de **−2 kPa a +2 kPa**. A alimentação nominal é 5 V, com faixa especificada de 4,75 V a 5,25 V. A sensibilidade nominal é aproximadamente 1,0 V/kPa.
@@ -19,6 +21,8 @@ O sensor compara as pressões aplicadas aos dois lados. Conceitualmente:
 Assim, se P1 for maior que P2, a pressão diferencial é positiva; se P1 for menor que P2, é negativa; e se as duas pressões forem iguais, ∆P é aproximadamente zero.
 
 No MPXV7002DP, o datasheet identifica P1 como o lado de pressão e P2 como o lado de vácuo. Para o encapsulamento DP, o lado P1 é identificado pelo lado com a marcação da peça.
+
+<img src="imagens/P1-P2-ID.png" alt="Identificação dos pinos no sensor" width="400">
 
 ## 3. Pressão diferencial × tensão de saída
 
